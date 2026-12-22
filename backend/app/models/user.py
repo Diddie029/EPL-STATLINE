@@ -2,9 +2,13 @@ from datetime import datetime, timezone
 from enum import Enum
 
 from sqlalchemy import Boolean, DateTime, Enum as SqlEnum, Index, String
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column, relationship
+from typing import TYPE_CHECKING
 
 from app.database.base import Base
+
+if TYPE_CHECKING:
+    from app.models.fpl import FPLManager
 
 
 class UserRole(str, Enum):
@@ -33,3 +37,9 @@ class User(Base):
     )
 
     __table_args__ = (Index("ix_users_role_active", "role", "is_active"),)
+
+    fpl_manager: Mapped["FPLManager | None"] = relationship(
+        "FPLManager",
+        back_populates="user",
+        uselist=False,
+    )

@@ -3,7 +3,7 @@ import logging
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api.routes import admin, auth, health
+from app.api.routes import admin, auth, health, phase2
 from app.core.config import settings
 from app.database.base import Base
 from app.database.session import engine
@@ -24,6 +24,7 @@ app.add_middleware(
 app.include_router(auth.router, prefix="/api/v1")
 app.include_router(health.router)
 app.include_router(admin.router, prefix="/api/v1")
+app.include_router(phase2.router, prefix="/api/v1")
 
 
 @app.on_event("startup")
