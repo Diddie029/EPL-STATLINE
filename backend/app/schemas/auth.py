@@ -16,6 +16,14 @@ class LoginRequest(BaseModel):
     password: str
 
 
+class AdminUserUpdate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    role: UserRole | None = None
+    is_active: bool | None = None
+    reason: str | None = Field(default=None, max_length=500)
+
+
 class UserResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
@@ -26,6 +34,7 @@ class UserResponse(BaseModel):
     is_active: bool
     created_at: datetime
     updated_at: datetime
+    last_login_at: datetime | None = None
 
 
 class AuthResponse(BaseModel):

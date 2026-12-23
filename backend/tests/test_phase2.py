@@ -5,6 +5,7 @@ from sqlalchemy import text
 from sqlalchemy.exc import IntegrityError
 
 from app.core.security import create_access_token, hash_password
+from app.integrations.fpl.client import FPLClient
 from app.models.football import (
     Club,
     Fixture,
@@ -277,7 +278,7 @@ def test_transfer_relationship(db):
     assert transfer.manager_id == manager.id
 
 
-def test_phase2_pagination_and_manager_authorization(client, db):
+def test_phase2_pagination_and_manager_authorization(client, db, monkeypatch):
     league, _, _ = create_season(db)
     db.commit()
     response = client.get("/api/v1/leagues?page=1&page_size=20")
@@ -290,12 +291,17 @@ def test_phase2_pagination_and_manager_authorization(client, db):
     user = User(
         username="linked",
         email="linked@example.com",
-        hashed_password=hash_password("securepass1"),
+        hashed_password="unused",
         role=UserRole.USER,
     )
     db.add(user)
     db.commit()
     token = create_access_token(str(user.id), user.role.value)
+    monkeypatch.setattr(
+        FPLClient,
+        "manager",
+        lambda self, manager_id: {"id": manager_id, "name": "Linked XI"},
+    )
     linked = client.post(
         "/api/v1/fpl/manager",
         json={"fpl_manager_id": 99999, "team_name": "Linked XI"},

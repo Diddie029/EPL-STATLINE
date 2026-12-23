@@ -4,6 +4,7 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
 
+from app.core.config import settings
 from app.database.base import Base
 from app.database.session import get_db
 from app.main import app
@@ -19,7 +20,10 @@ TestingSessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engin
 
 
 @pytest.fixture(autouse=True)
-def reset_database():
+def reset_database(monkeypatch):
+    monkeypatch.setattr(settings, "sync_enabled", False)
+    monkeypatch.setattr("app.main.SessionLocal", TestingSessionLocal)
+    app.state.maintenance_mode = False
     Base.metadata.create_all(bind=engine)
     yield
     Base.metadata.drop_all(bind=engine)

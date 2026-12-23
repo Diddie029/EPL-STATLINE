@@ -19,6 +19,17 @@ class Settings(BaseSettings):
         "http://localhost:5173",
         "http://127.0.0.1:5173",
     ]
+    fpl_enabled: bool = True
+    fpl_base_url: str = "https://fantasy.premierleague.com/api/"
+    football_data_enabled: bool = True
+    football_data_base_url: str = "https://api.football-data.org/v4/"
+    football_data_api_key: str = ""
+    integration_timeout_seconds: float = 20.0
+    integration_retry_limit: int = 3
+    integration_retry_backoff_seconds: float = 1.0
+    integration_rate_limit_per_minute: int = 30
+    sync_enabled: bool = True
+    sync_interval_minutes: int = 60
 
     @field_validator("cors_origins", mode="before")
     @classmethod

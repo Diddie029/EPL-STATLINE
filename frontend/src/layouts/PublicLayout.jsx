@@ -1,22 +1,29 @@
-import { Link, NavLink, Outlet } from "react-router-dom";
-import { Menu } from "lucide-react";
+import { Link, NavLink, Outlet, useNavigate } from "react-router-dom";
+import { BarChart3, Building2, CalendarDays, Home, LogIn, LogOut, Menu, Radio, Shield, Sparkles, Trophy, UsersRound } from "lucide-react";
 import { useState } from "react";
 import { ThemeToggle } from "../components/ThemeToggle";
 import { useAuth } from "../context/AuthContext";
 
 const links = [
-  ["/", "Overview"],
-  ["/live", "Live Centre"],
-  ["/fixtures", "Fixtures"],
-  ["/standings", "Standings"],
-  ["/statistics", "Statistics"],
-  ["/players", "Players"],
-  ["/predictions", "Predictions"],
+  ["/", "Overview", Home],
+  ["/live", "Live Centre", Radio],
+  ["/fixtures", "Fixtures", CalendarDays],
+  ["/standings", "Standings", Trophy],
+  ["/clubs", "Clubs", Building2],
+  ["/statistics", "Statistics", BarChart3],
+  ["/players", "Players", UsersRound],
+  ["/fpl", "FPL", Sparkles],
+  ["/predictions", "Predictions", BarChart3],
 ];
 
 export function PublicLayout() {
   const [open, setOpen] = useState(false);
   const { user, logout } = useAuth();
+  const navigate = useNavigate();
+  const signOut = () => {
+    logout();
+    navigate("/login", { replace: true });
+  };
   return (
     <div className="app-shell">
       <header className="topbar">
@@ -28,16 +35,21 @@ export function PublicLayout() {
           <Menu size={20} />
         </button>
         <nav className={open ? "main-nav open" : "main-nav"}>
-          {links.map(([to, label]) => (
-            <NavLink key={to} to={to} end={to === "/"} onClick={() => setOpen(false)}>{label}</NavLink>
+          {links.map(([to, label, Icon]) => (
+            <NavLink key={to} to={to} end={to === "/"} onClick={() => setOpen(false)}>
+              <Icon size={16} aria-hidden="true" /><span>{label}</span>
+            </NavLink>
           ))}
+          {["ADMIN", "SUPER_ADMIN"].includes(user?.role) && (
+            <NavLink to="/admin" onClick={() => setOpen(false)}><Shield size={16} aria-hidden="true" /><span>Admin</span></NavLink>
+          )}
         </nav>
         <div className="header-actions">
           <ThemeToggle />
           {user ? (
-            <button className="button ghost" type="button" onClick={logout}>Logout</button>
+            <button className="button ghost sign-out-button" type="button" aria-label="Log out" onClick={signOut}><LogOut size={16} aria-hidden="true" /><span>Log out</span></button>
           ) : (
-            <Link className="button ghost" to="/login">Log in</Link>
+            <Link className="button ghost sign-out-button" to="/login" aria-label="Log in"><LogIn size={16} aria-hidden="true" /><span>Log in</span></Link>
           )}
         </div>
       </header>

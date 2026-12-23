@@ -1,4 +1,15 @@
 from app.models.user import User, UserRole
+from app.models.audit import AuditLog
+from app.models.admin_center import (
+    BackupRun,
+    FeatureFlag,
+    Incident,
+    Notification,
+    PlatformSetting,
+    RequestLog,
+    SecurityEvent,
+    UsageEvent,
+)
 from app.models.football import (
     Club,
     Fixture,
@@ -20,10 +31,20 @@ from app.models.fpl import (
     FPLSquadPlayer,
     FPLTransfer,
 )
+from app.models.sync import ProviderMapping, SyncLog, SyncStatus
 
 __all__ = [
     "User",
     "UserRole",
+    "AuditLog",
+    "PlatformSetting",
+    "FeatureFlag",
+    "SecurityEvent",
+    "RequestLog",
+    "UsageEvent",
+    "Incident",
+    "Notification",
+    "BackupRun",
     "League",
     "Season",
     "Gameweek",
@@ -41,4 +62,7 @@ __all__ = [
     "FPLSquad",
     "FPLSquadPlayer",
     "FPLTransfer",
+    "ProviderMapping",
+    "SyncLog",
+    "SyncStatus",
 ]

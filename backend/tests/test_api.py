@@ -30,6 +30,16 @@ def test_registration_duplicate_and_login(client):
     assert login.json()["access_token"]
 
 
+def test_registration_validation_identifies_invalid_username(client):
+    response = client.post(
+        "/api/v1/auth/register",
+        json={"username": "not a valid username", "email": "valid@example.com", "password": "securepass1"},
+    )
+
+    assert response.status_code == 422
+    assert response.json()["detail"][0]["loc"] == ["body", "username"]
+
+
 def test_invalid_credentials(client):
     response = client.post("/api/v1/auth/login", json={"email": "missing@example.com", "password": "wrongpass"})
     assert response.status_code == 401
